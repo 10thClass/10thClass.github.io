@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://10thclass.github.io/sitemap.xml
