@@ -272,6 +272,92 @@
       @media (prefers-reduced-motion: reduce) {
         .progress-fill, .chevron { transition: none; }
       }
+
+      /* ===== immersive-theme: motion redesign layer (2026-12-27) ===== */
+      :root{
+        --theme1:#2563eb; --theme2:#7c3aed; --theme3:#06b6d4;
+        --glass:rgba(255,255,255,.72); --glass-border:rgba(255,255,255,.65);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{ --glass:rgba(19,30,51,.62); --glass-border:rgba(148,180,255,.22); }
+      }
+      body{ background:transparent; overflow-x:hidden; }
+      #immersive-bg{
+        position:fixed; inset:0; z-index:-2; overflow:hidden;
+        background:
+          radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--theme1) 45%, transparent), transparent 60%),
+          radial-gradient(50rem 36rem at 110% 20%, color-mix(in srgb, var(--theme2) 42%, transparent), transparent 60%),
+          radial-gradient(46rem 34rem at 50% 115%, color-mix(in srgb, var(--theme3) 38%, transparent), transparent 60%),
+          var(--bg);
+        transition:background 1.2s ease;
+      }
+      #immersive-bg::after{
+        content:""; position:absolute; inset:-50%;
+        background:conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--theme1) 14%, transparent), transparent 30%, color-mix(in srgb, var(--theme2) 12%, transparent), transparent 60%);
+        animation:immersive-spin 40s linear infinite;
+      }
+      @keyframes immersive-spin{ to{ transform:rotate(360deg);} }
+      .float-icon{
+        position:absolute; font-family:"Baloo 2",sans-serif; font-weight:800;
+        color:color-mix(in srgb, var(--theme1) 55%, var(--text));
+        opacity:.16; user-select:none; pointer-events:none; will-change:transform;
+        animation:floaty 9s ease-in-out infinite alternate;
+      }
+      @keyframes floaty{ from{ margin-top:0; rotate:-6deg;} to{ margin-top:-26px; rotate:8deg;} }
+      main{ position:relative; z-index:1; }
+      header{ padding-top:2.4rem; }
+      .kicker{ color:var(--theme1); letter-spacing:.14em; }
+      h1{
+        font-size:clamp(2rem,7.5vw,3.4rem); line-height:1.05;
+        background:linear-gradient(92deg,var(--theme1),var(--theme2),var(--theme3));
+        background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+        animation:hero-shine 6s ease-in-out infinite alternate;
+      }
+      @keyframes hero-shine{ from{ background-position:0% 50%;} to{ background-position:100% 50%;} }
+      .lede{ font-size:1rem; max-width:36rem; }
+      .stat{
+        background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        border:1px solid var(--glass-border); box-shadow:0 10px 30px rgba(15,23,42,.10);
+        transition:transform .35s cubic-bezier(.2,.9,.25,1.4);
+      }
+      .stat:hover{ transform:translateY(-3px) scale(1.04); }
+      .stat.primary{ background:linear-gradient(120deg,var(--theme1),var(--theme2)); color:#fff; border:0; }
+      .subject-row{ gap:.65rem; }
+      .subject-btn{
+        background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        border:1px solid var(--glass-border); border-radius:1.1rem; padding:.8rem 1rem;
+        box-shadow:0 12px 32px rgba(15,23,42,.10);
+        transition:transform .4s cubic-bezier(.2,.9,.25,1.35), box-shadow .4s, background .6s;
+      }
+      .subject-btn:hover{ transform:translateY(-4px) rotate(-1deg) scale(1.03); box-shadow:0 20px 44px rgba(15,23,42,.18); }
+      .subject-btn.active{
+        background:linear-gradient(125deg,var(--theme1),var(--theme2)); color:#fff;
+        box-shadow:0 18px 40px color-mix(in srgb, var(--theme1) 45%, transparent);
+        transform:translateY(-2px) scale(1.03);
+      }
+      .subject-btn.active .code{ color:#fff; opacity:.85; }
+      .filters,.chapters>*,.papers,.hindi,footer{
+        animation:reveal .7s cubic-bezier(.2,.8,.25,1) both;
+      }
+      @keyframes reveal{ from{ opacity:0; transform:translateY(22px);} to{ opacity:1; transform:none;} }
+      .search-box{
+        background:var(--glass)!important; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        border:1px solid var(--glass-border)!important; border-radius:999px!important;
+        box-shadow:0 12px 32px rgba(15,23,42,.10);
+      }
+      .chip{ transition:transform .3s cubic-bezier(.2,.9,.25,1.4), background .4s; }
+      .chip:hover{ transform:translateY(-2px) scale(1.05); }
+      .chapter,.question,.paper-card,.hindi-card{
+        background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+        border:1px solid var(--glass-border);
+        box-shadow:0 14px 36px rgba(15,23,42,.09);
+        transition:transform .35s ease, box-shadow .35s ease;
+      }
+      .question:hover{ transform:translateY(-2px); box-shadow:0 20px 44px rgba(15,23,42,.14); }
+      .progress-fill{ background:linear-gradient(90deg,var(--theme1),var(--theme2),var(--theme3))!important; transition:width .8s cubic-bezier(.2,.8,.25,1); }
+      @media (prefers-reduced-motion: reduce){
+        #immersive-bg::after,.float-icon,h1,.filters,.chapters>*,.papers,.hindi,footer{ animation:none!important; }
+      }
     </style>
   </head>
   <body>
@@ -914,6 +1000,56 @@
       renderStats();
       renderSubjects();
       renderMain();
+    </script>
+
+    <script>
+      /* immersive-theme: subject colour universes + floating icons + parallax */
+      (function(){
+        var themes = {
+          "Maths Standard":["#2563eb","#7c3aed","#06b6d4"],
+          "Maths Basic":["#0ea5e9","#2563eb","#22d3ee"],
+          "Science":["#059669","#0d9488","#84cc16"],
+          "Social Science":["#ea580c","#dc2626","#f59e0b"],
+          "English":["#7c3aed","#db2777","#6366f1"],
+          "Hindi Course A":["#db2777","#e11d48","#f59e0b"],
+          "Hindi Course B":["#e11d48","#9333ea","#fb7185"]
+        };
+        var bg=document.createElement("div"); bg.id="immersive-bg"; bg.setAttribute("aria-hidden","true");
+        var icons=["∑","π","⚗","✎","📚","√","θ","Aa","अ","🌍","✏️","∞","Δ","🧪","📐"];
+        icons.forEach(function(t,i){
+          var el=document.createElement("span"); el.className="float-icon"; el.textContent=t;
+          el.style.left=((i*67)%94+2)+"%"; el.style.top=((i*37)%92+3)+"%";
+          el.style.fontSize=(1.6+(i%5)*0.9)+"rem"; el.style.animationDelay=(i*0.7)+"s";
+          el.dataset.depth=String(6+(i%5)*7); bg.appendChild(el);
+        });
+        document.body.prepend(bg);
+        function applyTheme(){
+          var active=document.querySelector(".subject-btn.active .name");
+          var name=active?active.textContent.trim():"Maths Standard";
+          var t=themes[name]||themes["Maths Standard"];
+          var r=document.documentElement.style;
+          r.setProperty("--theme1",t[0]); r.setProperty("--theme2",t[1]); r.setProperty("--theme3",t[2]);
+          r.setProperty("--accent",t[0]);
+        }
+        applyTheme();
+        new MutationObserver(applyTheme).observe(document.getElementById("subjectRow"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+        var ticking=false;
+        function parallax(x,y){
+          if(ticking) return; ticking=true;
+          requestAnimationFrame(function(){
+            bg.querySelectorAll(".float-icon").forEach(function(el){
+              var d=parseFloat(el.dataset.depth);
+              el.style.transform="translate("+(x*d)+"px,"+(y*d)+"px)";
+            }); ticking=false;
+          });
+        }
+        window.addEventListener("mousemove",function(e){
+          parallax(e.clientX/window.innerWidth-0.5, e.clientY/window.innerHeight-0.5);
+        },{passive:true});
+        window.addEventListener("scroll",function(){
+          parallax(0, Math.min(window.scrollY/900,1)-0.3);
+        },{passive:true});
+      })();
     </script>
   </body>
 </html>
